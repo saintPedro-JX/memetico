@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Drones-Relé 5G em Montanhas — DRL-MA + Kriging (Algoritmo Memético de 3ª Geração)</title>
+    <meta name="description" content="Simulação 3D ao vivo: posicionamento de 4 drones 5G mmWave em terreno montanhoso com Algoritmo Memético, Processo Gaussiano (Kriging) e Q-Learning neural online." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport-container">
+        <canvas id="webgl-canvas"></canvas>
+
+        <div class="hud-top-stack">
+          <header class="hud-topbar">
+            <div class="brand-Tabs">
+              <button id="tab-5g" class="proto-tab active" type="button">
+                <span class="tab-icon">📡</span>
+                <div>
+                  <div class="tab-title">Rede 5G 3D — Montanhas (3ª Ger.)</div>
+                  <div class="tab-sub">DRL-MA (Q-Learning) + Processo Gaussiano Kriging</div>
+                </div>
+              </button>
+            </div>
+
+            <div class="view-controls">
+              <div class="segmented" id="view-mode-group">
+                <button data-view="both" class="seg-btn active" type="button">Ambos</button>
+                <button data-view="memetic_only" class="seg-btn" type="button">Só Memético</button>
+                <button data-view="ga_only" class="seg-btn" type="button">Só AG Puro</button>
+              </div>
+              <button id="btn-reset-cam" class="ghost-btn" type="button" title="Centralizar Câmera 3D">🎥 Câmera</button>
+            </div>
+          </header>
+
+          <section class="phase-banner" id="phase-banner">
+            <div class="phase-header">
+              <span class="phase-pill" id="phase-pill">FASE 1 • EXPLORAÇÃO</span>
+              <span class="gen-counter" id="gen-badge">Geração 0 / 65</span>
+            </div>
+            <h2 id="phase-title">Exploração Inicial</h2>
+            <p id="phase-detail">Iniciando evolução populacional no espaço contínuo 3D.</p>
+            <div class="legend-strip" id="scene-legend"></div>
+          </section>
+        </div>
+
+        <footer class="playback-dock">
+          <div class="milestones-row">
+            <span class="milestone-hint">Ir para momento-chave:</span>
+            <button class="milestone-btn" data-jump="start" type="button">1. Caos Inicial</button>
+            <button class="milestone-btn warn" data-jump="trap" type="button">2. Armadilha Mínimo Local</button>
+            <button class="milestone-btn escape" data-jump="escape" type="button">3. ⚡ Fuga do Mínimo Local!</button>
+            <button class="milestone-btn local" data-jump="refine" type="button">4. Busca Local Intensiva</button>
+            <button class="milestone-btn opt" data-jump="optimum" type="button">5. 🏆 Ótimo Global</button>
+          </div>
+
+          <div class="transport-row">
+            <div class="transport-btns">
+              <button id="btn-prev" class="icon-btn" type="button" title="Geração Anterior">⏮</button>
+              <button id="btn-play" class="play-btn" type="button">⏸ Pausar</button>
+              <button id="btn-next" class="icon-btn" type="button" title="Próxima Geração">⏭</button>
+              <button id="btn-reseed" class="ghost-btn" type="button" title="Nova Semente Aleatória">🎲 Nova Semente</button>
+            </div>
+
+            <div class="scrubber-wrap">
+              <input id="gen-slider" type="range" min="0" max="65" step="1" value="0" />
+            </div>
+
+            <div class="speed-wrap">
+              <span class="ctrl-label">Velocidade:</span>
+              <select id="speed-select">
+                <option value="0.35">0.35x (Câmera Lenta)</option>
+                <option value="0.8" selected>0.8x (Didático)</option>
+                <option value="1.6">1.6x (Fluido)</option>
+                <option value="3.0">3.0x (Rápido)</option>
+              </select>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <aside class="telemetry-sidebar">
+        <div class="panel-card">
+          <div class="card-header">
+            <h3>Cobertura 5G SINR (%)</h3>
+            <div class="mini-legend">
+              <span class="dot mem"></span>Memético
+              <span class="dot ga"></span>AG Puro
+            </div>
+          </div>
+          <canvas id="convergence-canvas" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h3>Política Neural RL π(a|s) &amp; Erro Kriging</h3>
+            <span class="card-tag" id="landscape-tag">Q-Learning + GP</span>
+          </div>
+          <canvas id="landscape-canvas" class="landscape-canvas"></canvas>
+        </div>
+
+        <div class="panel-card metrics-card">
+          <div class="card-header">
+            <h3 id="metrics-title">Telemetria 3ª Geração (DRL-MA + Kriging)</h3>
+            <span class="card-tag emerald" id="gain-badge">Ganho: --</span>
+          </div>
+          <div id="metrics-grid" class="metrics-grid"></div>
+          <div id="subbars-container" class="subbars-container"></div>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
