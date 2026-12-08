@@ -1,10 +1,10 @@
 {
-  "name": "memetic-5g-drones",
+  "name": "memetic-aero-space",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port 5176 --host 127.0.0.1",
+    "dev": "vite --port 5174 --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview"
   },

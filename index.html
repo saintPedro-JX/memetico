@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Drones-Relé 5G em Montanhas — DRL-MA + Kriging (Algoritmo Memético de 3ª Geração)</title>
-    <meta name="description" content="Simulação 3D ao vivo: posicionamento de 4 drones 5G mmWave em terreno montanhoso com Algoritmo Memético, Processo Gaussiano (Kriging) e Q-Learning neural online." />
+    <title>Algoritmos Meméticos 3D — 3ª Geração: Cobertura 5G Montanhosa (DRL-MA + Kriging)</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
@@ -12,14 +11,29 @@
       <div id="viewport-container">
         <canvas id="webgl-canvas"></canvas>
 
+        <!-- Pilha Superior Responsiva Sem Sobreposição -->
         <div class="hud-top-stack">
           <header class="hud-topbar">
             <div class="brand-Tabs">
               <button id="tab-5g" class="proto-tab active" type="button">
                 <span class="tab-icon">📡</span>
                 <div>
-                  <div class="tab-title">Rede 5G 3D — Montanhas (3ª Ger.)</div>
+                  <div class="tab-title">1. Rede 5G 3D — Montanhas (3ª Ger.)</div>
                   <div class="tab-sub">DRL-MA (Q-Learning) + Processo Gaussiano Kriging</div>
+                </div>
+              </button>
+              <button id="tab-wing" class="proto-tab" type="button">
+                <span class="tab-icon">✈️</span>
+                <div>
+                  <div class="tab-title">2. Asa 3D — Túnel CFD</div>
+                  <div class="tab-sub">Malha CST • Polimento Laminar</div>
+                </div>
+              </button>
+              <button id="tab-space" class="proto-tab" type="button">
+                <span class="tab-icon">🪐</span>
+                <div>
+                  <div class="tab-title">3. Missão Espacial 3D</div>
+                  <div class="tab-sub">ESA GTOP • Estilingues + SQP</div>
                 </div>
               </button>
             </div>
@@ -30,14 +44,19 @@
                 <button data-view="memetic_only" class="seg-btn" type="button">Só Memético</button>
                 <button data-view="ga_only" class="seg-btn" type="button">Só AG Puro</button>
               </div>
-              <button id="btn-reset-cam" class="ghost-btn" type="button" title="Centralizar Câmera 3D">🎥 Câmera</button>
+              <a href="/docs/apresentacao_20_slides.html" target="_blank" class="ghost-btn" style="text-decoration:none; border-color:#38bdf8; color:#7dd3fc;">
+                📊 Slides (18)
+              </a>
+              <button id="btn-reset-cam" class="ghost-btn" type="button" title="Centralizar Câmera 3D">
+                🎥 Câmera
+              </button>
             </div>
           </header>
 
           <section class="phase-banner" id="phase-banner">
             <div class="phase-header">
               <span class="phase-pill" id="phase-pill">FASE 1 • EXPLORAÇÃO</span>
-              <span class="gen-counter" id="gen-badge">Geração 0 / 65</span>
+              <span class="gen-counter" id="gen-badge">Geração 0 / 60</span>
             </div>
             <h2 id="phase-title">Exploração Inicial</h2>
             <p id="phase-detail">Iniciando evolução populacional no espaço contínuo 3D.</p>
@@ -45,6 +64,7 @@
           </section>
         </div>
 
+        <!-- Controles Inferiores + Atalhos Didáticos -->
         <footer class="playback-dock">
           <div class="milestones-row">
             <span class="milestone-hint">Ir para momento-chave:</span>
@@ -60,11 +80,13 @@
               <button id="btn-prev" class="icon-btn" type="button" title="Geração Anterior">⏮</button>
               <button id="btn-play" class="play-btn" type="button">⏸ Pausar</button>
               <button id="btn-next" class="icon-btn" type="button" title="Próxima Geração">⏭</button>
-              <button id="btn-reseed" class="ghost-btn" type="button" title="Nova Semente Aleatória">🎲 Nova Semente</button>
+              <button id="btn-reseed" class="ghost-btn" type="button" title="Nova Semente Aleatória">
+                🎲 Nova Semente
+              </button>
             </div>
 
             <div class="scrubber-wrap">
-              <input id="gen-slider" type="range" min="0" max="65" step="1" value="0" />
+              <input id="gen-slider" type="range" min="0" max="60" step="1" value="0" />
             </div>
 
             <div class="speed-wrap">
@@ -80,10 +102,11 @@
         </footer>
       </div>
 
+      <!-- Painel Lateral de Telemetria em Tempo Real -->
       <aside class="telemetry-sidebar">
         <div class="panel-card">
           <div class="card-header">
-            <h3>Cobertura 5G SINR (%)</h3>
+            <h3>Curva de Convergência</h3>
             <div class="mini-legend">
               <span class="dot mem"></span>Memético
               <span class="dot ga"></span>AG Puro
@@ -94,15 +117,15 @@
 
         <div class="panel-card">
           <div class="card-header">
-            <h3>Política Neural RL π(a|s) &amp; Erro Kriging</h3>
-            <span class="card-tag" id="landscape-tag">Q-Learning + GP</span>
+            <h3>Paisagem Multimodal 2D (Fuga da Bacia)</h3>
+            <span class="card-tag" id="landscape-tag">Enflecamento × Winglet</span>
           </div>
           <canvas id="landscape-canvas" class="landscape-canvas"></canvas>
         </div>
 
         <div class="panel-card metrics-card">
           <div class="card-header">
-            <h3 id="metrics-title">Telemetria 3ª Geração (DRL-MA + Kriging)</h3>
+            <h3 id="metrics-title">Telemetria do Túnel de Vento</h3>
             <span class="card-tag emerald" id="gain-badge">Ganho: --</span>
           </div>
           <div id="metrics-grid" class="metrics-grid"></div>

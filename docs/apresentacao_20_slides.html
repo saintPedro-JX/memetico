@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apresentação Seminário — Algoritmos Meméticos (18 Slides)</title>
+  <style>
+    @page {
+      size: 338.67mm 190.5mm; /* Exato 16:9 Widescreen (1280 x 720 px a 96 DPI) */
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-slide: #070f1e;
+      --bg-card: #0e1b33;
+      --bg-card-alt: #112240;
+      --border-subtle: rgba(56, 189, 248, 0.22);
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --orange: #f97316;
+      --rose: #fb7185;
+      --purple: #c084fc;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    html, body {
+      background: #030711;
+      color: var(--text-primary);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Layout em Tela (Modo Apresentação Interativo) */
+    @media screen {
+      body {
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #deck-viewport {
+        position: relative;
+        width: 1280px;
+        height: 720px;
+        transform-origin: center center;
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .slide {
+        display: none;
+      }
+
+      .slide.active-slide {
+        display: flex;
+      }
+
+      .deck-controls {
+        position: fixed;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(10, 18, 34, 0.92);
+        border: 1px solid rgba(56, 189, 248, 0.32);
+        padding: 6px 14px;
+        border-radius: 99px;
+        z-index: 100;
+        backdrop-filter: blur(10px);
+      }
+
+      .deck-btn {
+        background: rgba(30, 41, 59, 0.9);
+        color: #f8fafc;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        border-radius: 99px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .deck-btn:hover {
+        border-color: var(--cyan);
+        background: rgba(14, 116, 144, 0.45);
+      }
+
+      .deck-counter {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--cyan);
+        min-width: 90px;
+        text-align: center;
+      }
+    }
+
+    /* Layout de Impressão / Exportação PDF (20 páginas exatas!) */
+    @media print {
+      .deck-controls {
+        display: none !important;
+      }
+      #deck-viewport {
+        width: 1280px;
+        transform: none !important;
+      }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    /* Estrutura Base de Cada Slide (1280 x 720 px cravados) */
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: radial-gradient(circle at 85% 12%, #0f2544 0%, #070f1e 62%);
+      padding: 28px 42px 22px 42px;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #0284c7, #10b981, #a855f7);
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 3px;
+    }
+
+    .slide-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.18;
+    }
+
+    .slide-num-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: #94a3b8;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .slide-num-pill strong {
+      color: var(--cyan);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Grades Utilitárias */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .grid-55-45 {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 18px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .grid-45-55 {
+      display: grid;
+      grid-template-columns: 0.86fr 1.14fr;
+      gap: 18px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    /* Cartões de Conteúdo */
+    .card {
+      background: rgba(14, 27, 51, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.20);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .card.accent-cyan { border-left: 4px solid var(--cyan); }
+    .card.accent-emerald { border-left: 4px solid var(--emerald); }
+    .card.accent-amber { border-left: 4px solid var(--amber); }
+    .card.accent-rose { border-left: 4px solid var(--rose); }
+    .card.accent-purple { border-left: 4px solid var(--purple); }
+
+    .card h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card p, .card li {
+      font-size: 13.3px;
+      line-height: 1.46;
+      color: var(--text-secondary);
+    }
+
+    .card ul, .card ol {
+      margin-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .card li strong, .card p strong {
+      color: #ffffff;
+    }
+
+    .highlight-cyan { color: var(--cyan); font-weight: 700; }
+    .highlight-emerald { color: #34d399; font-weight: 700; }
+    .highlight-amber { color: #fbbf24; font-weight: 700; }
+    .highlight-rose { color: #fda4af; font-weight: 700; }
+    .highlight-purple { color: #e9d5ff; font-weight: 700; }
+
+    code {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 12px;
+      background: rgba(2, 6, 23, 0.7);
+      color: #7dd3fc;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      white-space: nowrap;
+    }
+
+    .formula-banner {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.95), rgba(14, 42, 71, 0.85));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: center;
+      font-family: 'Cambria Math', Georgia, serif;
+      font-size: 17px;
+      color: #f8fafc;
+    }
+
+    .formula-sub {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+
+    .fig-frame {
+      background: #091224;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .fig-frame img {
+      max-width: 100%;
+      max-height: 495px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .fig-cap {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* Tabelas densas para slides */
+    table.slide-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.6px;
+      background: rgba(14, 27, 51, 0.75);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    table.slide-table th {
+      background: #0c2444;
+      color: var(--cyan);
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 2px solid rgba(56, 189, 248, 0.35);
+    }
+
+    table.slide-table td {
+      padding: 8.5px 11px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+      vertical-align: top;
+      line-height: 1.38;
+    }
+
+    table.slide-table tr:nth-child(even) td {
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-green { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .b-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .b-red { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+    .b-cyan { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+
+    .demo-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="deck-viewport">
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 01: CAPA E ARQUITETURA DO SEMINÁRIO -->
+  <!-- ====================================================================== -->
+  <section class="slide active-slide">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="badge b-cyan" style="font-size:12px; padding:4px 12px;">SEMINÁRIO DE METAHEURÍSTICAS &amp; OTIMIZAÇÃO GLOBAL</span>
+      <span class="slide-num-pill">Slide <strong>01</strong> / 18</span>
+    </div>
+
+    <div style="my:auto; padding: 14px 0;">
+      <div style="font-size:14px; font-weight:800; letter-spacing:0.14em; color:#34d399; text-transform:uppercase; margin-bottom:10px;">
+        Da Evolução Cultural ao Estado da Arte Computacional
+      </div>
+      <h1 style="font-size:41px; font-weight:900; line-height:1.14; color:#ffffff; margin-bottom:14px; max-width:1120px;">
+        Algoritmos Meméticos: Fundamentos, Evolução de 1ª a 3ª Geração e Simulação 3D com IA
+      </h1>
+      <p style="font-size:17px; color:#cbd5e1; max-width:980px; line-height:1.5;">
+        Uma análise técnica desde a formulação topográfica do espaço de busca e os regimes de herança local até a otimização combinatória de referência (<strong>HGS</strong>) e o acoplamento online com <strong>Aprendizado por Reforço e Processos Gaussianos</strong>.
+      </p>
+    </div>
+
+    <div class="grid-4">
+      <div class="card accent-cyan">
+        <h3>Bloco I • Slides 02–04</h3>
+        <p><strong>Fundamentos Topográficos:</strong> Espaço de busca multimodal, dilema Exploração × Explotação e comparação 2D entre <em>Hill Climbing</em>, <em>SA/Tabu</em>, <em>AG Puro</em> e <em>Memético</em>.</p>
+      </div>
+      <div class="card accent-purple">
+        <h3>Bloco II • Slides 05–12</h3>
+        <p><strong>Teoria &amp; Arquitetura:</strong> Memes (Moscato), Cauda Pesada (Cauchy), <em>Basin Hopping</em> <code>f(L(x))</code>, Lamarck/Baldwin, <em>NFL</em>, Epistasia, Orçamento (<em>FEs</em>) e <strong>Organograma</strong>.</p>
+      </div>
+      <div class="card accent-amber">
+        <h3>Bloco III • Slides 13–14</h3>
+        <p><strong>Evolução &amp; Padrão Ouro:</strong> Taxonomia das 3 gerações meméticas e o marco combinatório <em>Hybrid Genetic Search</em> (<em>HGS</em> — Vidal).</p>
+      </div>
+      <div class="card accent-emerald">
+        <h3>Bloco IV • Slides 15–18</h3>
+        <p><strong>Caso de Uso 3D (3ª Ger.):</strong> Cobertura 5G mmWave em Terreno Montanhoso via Drones-Relé com <em>DRL-MA + Kriging Surrogate</em> em WebGL e Síntese.</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Roteiro Didático • 18 Slides com Gráficos 2D/3D e Simulação Interativa WebGL</span>
+      <span>Use as setas <strong>← / →</strong> para navegar</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 02: COMEÇANDO DO ZERO — O ESPAÇO DE BUSCA 3D -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco I • Fundamentos do Zero</div>
+        <h2 class="slide-title">O que é Otimização Global e Como é um Espaço de Busca Real?</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>02</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-45-55">
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div class="formula-banner">
+            min <em>f</em>(<strong>x</strong>), &nbsp; sujeito a &nbsp; <strong>x</strong> = [x₁, x₂, …, xₙ] ∈ Ω
+            <div class="formula-sub">Objetivo: encontrar o vetor de decisão <strong>x*</strong> de menor custo/energia em todo o domínio Ω</div>
+          </div>
+
+          <div class="card accent-cyan">
+            <h3>Por que problemas reais não são triviais?</h3>
+            <ul>
+              <li><strong>Alta Dimensionalidade:</strong> <code>x</code> pode conter dezenas de parâmetros contínuos (pesos de uma asa, datas orbitais) ou permutações discretas (<code>n!</code> rotas).</li>
+              <li><strong>Multimodalidade Severa:</strong> A superfície <em>f(x)</em> possui milhares de <span class="highlight-amber">Mínimos Locais</span> (vales falsos onde a derivada é zero, mas longe do ótimo).</li>
+              <li><strong>Barreiras e Rugosidade:</strong> Sair de uma bacia rasa para atingir o <span class="highlight-emerald">Funil do Ótimo Global</span> exige atravessar cristas de alto custo (colisões, stall, inviabilidade).</li>
+              <li><strong>Caixa-Preta (Black-Box):</strong> Muitas vezes não temos fórmula algébrica limpa da derivada ∇<em>f(x)</em> (ex.: simulador CFD ou mecânica orbital com descontinuidades).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="fig-frame">
+          <img src="slides_assets/fig01_espaco_busca_3d.png" alt="Espaço de Busca 3D" />
+          <div class="fig-cap">Topografia 3D típica: bacias largas enganosas vs. funil global profundo e estreito cercado por barreiras.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Conceito Base: Todo algoritmo de otimização é um "navegador" tentando achar o ponto mais profundo dessa paisagem às escuras.</span>
+      <span>Fundamentos de Otimização</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 03: O DILEMA EXPLORAÇÃO VS EXPLOTAÇÃO -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco I • Fundamentos do Zero</div>
+        <h2 class="slide-title">O Dilema Central: Exploração Global vs. Explotação Local</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>03</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="fig-frame" style="height:315px;">
+        <img src="slides_assets/fig02_exploracao_vs_explotacao.png" style="max-height:285px;" alt="Exploração vs Explotação" />
+      </div>
+
+      <div class="grid-3">
+        <div class="card accent-purple">
+          <h3>🔭 Exploração (Diversificação)</h3>
+          <p>Capacidade de <strong>vasculhar novas regiões distantes</strong> do espaço Ω para descobrir bacias promissoras inexploradas.</p>
+          <p style="margin-top:5px;"><span class="badge b-red">Se exagerar:</span> Vira uma <em>Busca Aleatória</em> — passa perto do ótimo global, mas nunca desce até o fundo estreito do funil!</p>
+        </div>
+
+        <div class="card accent-amber">
+          <h3>🔬 Explotação (Intensificação)</h3>
+          <p>Capacidade de <strong>investigar minuciosamente a vizinhança</strong> de uma boa solução atual para extrair cada décimo de melhoria.</p>
+          <p style="margin-top:5px;"><span class="badge b-red">Se exagerar:</span> Sofre de <em>Miopia Local</em> — escorrega rápido para o primeiro buraco raso e nunca mais consegue sair!</p>
+        </div>
+
+        <div class="card accent-emerald">
+          <h3>⚖️ A Motivação do Memético</h3>
+          <p>Metaheurísticas clássicas tentam equilibrar ambos com <strong>um único mecanismo</strong> (ex.: esfriar temperatura ou diminuir mutação).</p>
+          <p style="margin-top:5px;"><span class="badge b-green">Solução Memética:</span> Divide o trabalho entre <strong>dois especialistas dedicados</strong> operando em equipe!</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Qualquer orçamento computacional finito exige decidir: testar uma região nova ou refinar a região atual?</span>
+      <span>Exploration vs. Exploitation Trade-off</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 04: GRÁFICO 2D DAS 4 TÉCNICAS PERCORRENDO O ESPAÇO -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco I • Comparação Visual Direta Entre Famílias</div>
+        <h2 class="slide-title">Na Prática: 4 Famílias Percorrendo Exatamente o Mesmo Espaço 2D</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>04</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-45-55">
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <div class="card accent-amber">
+            <h3>(A) Busca Local Pura vs. (B) Trajetória Única (SA/Tabu)</h3>
+            <p><strong>(A) Hill Climbing / Gradiente:</strong> Explota rápido, mas trava 100% no 1º vale raso (diamante laranja).</p>
+            <p style="margin-top:4px;"><strong>(B) Simulated Annealing / Tabu:</strong> Escapa de poços rasos aceitando piora, mas caminha <em>sozinho</em> (perturba 1 ponto só; não faz crossover entre 2 vales distantes).</p>
+          </div>
+
+          <div class="card accent-rose">
+            <h3>(C) Por que o AG Tradicional Falha?</h3>
+            <p>Explora múltiplos vales, mas avalia pontos brutos nas encostas! Repare nos <strong><code>X</code> vermelhos</strong> na borda do funil direito: o AG sorteou filhos no vale ótimo, mas como caíram no alto da parede, a seleção os eliminou em favor da bacia laranja larga!</p>
+          </div>
+
+          <div class="card accent-emerald">
+            <h3>(D) A Sinergia do Algoritmo Memético ★</h3>
+            <p>Mantém uma <strong>população de mínimos locais</strong>: assim que crossover/mutação lança um filho na borda do funil direito, as <strong>trilhas cianos da Busca Local</strong> descem na mesma geração até cravar o Ótimo Global ★!</p>
+          </div>
+        </div>
+
+        <div class="fig-frame">
+          <img src="slides_assets/fig03_comparacao_4_tecnicas_2d.png" alt="Comparação 4 técnicas no espaço 2D" />
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Diferenciação chave: Trajetória única não recombina 2 vales; AG puro não desce até o fundo do vale; o Memético une os dois!</span>
+      <span>Dinâmica Comparativa no Espaço 2D</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 05: ORIGEM CULTURAL — DE DAWKINS A MOSCATO (1989) -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco II • Teoria dos Algoritmos Meméticos</div>
+        <h2 class="slide-title">A Origem do Nome: Do "Meme" Cultural (Dawkins) a Pablo Moscato (1989)</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>05</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card accent-cyan">
+            <h3>🧬 Gene (Evolução Biológica — Darwin)</h3>
+            <ul>
+              <li>Unidade replicadora <strong>química e passiva</strong>.</li>
+              <li>Um organismo nasce, vive e passa adiante o mesmo código genético (salvo mutações cegas aleatórias).</li>
+              <li>Se um pássaro aprende um caminho melhor para achar comida durante a vida, seus filhotes <strong>não nascem sabendo</strong> esse caminho no DNA.</li>
+              <li><strong>Escala de tempo:</strong> Milhares de gerações lentas.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-emerald">
+            <h3>🧠 Meme (Evolução Cultural — Dawkins, 1976)</h3>
+            <ul>
+              <li>Unidade replicadora de <strong>conhecimento/ideia</strong> (ex.: cálculo, roda, aerodinâmica, receita).</li>
+              <li>Quando um engenheiro herda um projeto de ponte, ele <strong>analisa, corrige pontos fracos localmente e publica a versão já otimizada</strong> para a próxima geração!</li>
+              <li><strong>Pablo Moscato (Caltech, 1989):</strong> Propôs substituir indivíduos passivos por <em>agentes ativos cooperativos/competitivos</em> que refinam suas próprias soluções a cada geração.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; background:#091326;">
+          <h3 style="color:#38bdf8; justify-content:center; font-size:17px;">A Equação Fundamental da Computação Memética</h3>
+
+          <!-- Diagrama Vetorial SVG da Sinergia -->
+          <svg viewBox="0 0 540 310" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect x="15" y="18" width="235" height="115" rx="10" fill="#112240" stroke="#38bdf8" stroke-width="2"/>
+            <text x="132" y="46" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">MOTOR GLOBAL (POPULAÇÃO)</text>
+            <text x="132" y="70" fill="#e2e8f0" font-size="12" text-anchor="middle">• Seleção c/ Diversidade</text>
+            <text x="132" y="90" fill="#e2e8f0" font-size="12" text-anchor="middle">• Crossover Estrutural</text>
+            <text x="132" y="110" fill="#e2e8f0" font-size="12" text-anchor="middle">• Saltos de Cauchy / Perturbação</text>
+
+            <circle cx="270" cy="75" r="18" fill="#0284c7"/>
+            <text x="270" y="82" fill="#fff" font-size="22" font-weight="bold" text-anchor="middle">+</text>
+
+            <rect x="290" y="18" width="235" height="115" rx="10" fill="#112240" stroke="#10b981" stroke-width="2"/>
+            <text x="407" y="46" fill="#34d399" font-size="14" font-weight="bold" text-anchor="middle">EDUCAÇÃO LOCAL (MEME)</text>
+            <text x="407" y="70" fill="#e2e8f0" font-size="12" text-anchor="middle">• Descida de Gradiente / BFGS</text>
+            <text x="407" y="90" fill="#e2e8f0" font-size="12" text-anchor="middle">• Solis-Wets / Nelder-Mead</text>
+            <text x="407" y="110" fill="#e2e8f0" font-size="12" text-anchor="middle">• 2-opt, Relocate, SWAP*, Tabu</text>
+
+            <path d="M 132 135 L 245 182" stroke="#38bdf8" stroke-width="2.2"/>
+            <path d="M 407 135 L 295 182" stroke="#10b981" stroke-width="2.2"/>
+
+            <rect x="70" y="185" width="400" height="105" rx="12" fill="#062825" stroke="#10b981" stroke-width="2.5"/>
+            <text x="270" y="214" fill="#6ee7b7" font-size="15.5" font-weight="bold" text-anchor="middle">ALGORITMO MEMÉTICO COMPETENTE</text>
+            <text x="270" y="238" fill="#f8fafc" font-size="12.5" text-anchor="middle">A população inteira caminha apenas pelos ÓTIMOS LOCAIS!</text>
+            <text x="270" y="260" fill="#fde047" font-size="12" font-weight="bold" text-anchor="middle">+ Gestão Explícita Anti-Clones (Preserva Diversidade)</text>
+          </svg>
+
+          <p style="text-align:center; font-size:12.5px; color:#94a3b8;">
+            Artigo seminal: Moscato, P. (1989), <em>"On Evolution, Search, Optimization, Genetic Algorithms and Martial Arts: Towards Memetic Algorithms"</em> (Caltech Report 826).
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Nota terminológica: Também chamados na literatura de "Genetic Local Search" ou "Hybrid Evolutionary Algorithms".</span>
+      <span>Filosofia Evolutiva-Cultural</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 06: MUTAÇÃO DE CAUDA PESADA (CAUCHY / LÉVY VS GAUSSIANA) -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco II • Mecanismo Matemático de Fuga de Barreiras</div>
+        <h2 class="slide-title">Por Que Usar Mutação de Cauda Pesada (Cauchy / Voos de Lévy) em Vez da Gaussiana?</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>06</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="fig-frame" style="height:268px; padding:6px;">
+        <img src="slides_assets/fig04_cauchy_vs_gauss.png" style="max-height:252px;" alt="Cauchy vs Gaussiana em 3 painéis" />
+      </div>
+
+      <div class="formula-banner" style="padding:7px 14px; font-size:15.5px;">
+        Δ<em>x</em> = γ · tan( π · (<em>u</em> − 0,5) ), &nbsp; <em>u</em> ~ <em>U</em>(0, 1) &nbsp;&nbsp;⇒&nbsp;&nbsp; <em>p</em><sub>Cauchy</sub>(Δ<em>x</em>) = 1 / [ πγ · (1 + (Δ<em>x</em> / γ)²) ] &nbsp;∝&nbsp; Δ<em>x</em><sup>−2</sup>
+        <div class="formula-sub">Enquanto a Gaussiana exp(−Δx²/2σ²) zera saltos longos, a cauda polinomial Δx⁻² de Cauchy (variância infinita) gera saltos raros de longo alcance!</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card accent-amber" style="padding:11px 14px;">
+          <h3>1. A Armadilha da Gaussiana</h3>
+          <p>Para não destruir variáveis já boas, o desvio <code>σ</code> precisa ser moderado. Mas na normal <code>N(0, σ²)</code>, um salto <code>|Δx| &gt; 4σ</code> ocorre em só <strong><code>0,006%</code></strong> das vezes! Se a crista da barreira tiver largura <code>4σ</code>, o indivíduo fica retido para sempre.</p>
+        </div>
+
+        <div class="card accent-purple" style="padding:11px 14px;">
+          <h3>2. O Efeito "Voo de Lévy" / Cauchy</h3>
+          <p>Na distribuição de Cauchy, <strong>a maioria dos passos continua curta</strong> (preservando a estabilidade), porém saltos <code>&gt; 4γ</code> ocorrem em <strong><code>15,6%</code></strong> das tentativas (<strong><code>2.600×</code> mais prováveis!</strong>), furando barreiras de <em>stall</em> ou choques estéricos.</p>
+        </div>
+
+        <div class="card accent-emerald" style="padding:11px 14px;">
+          <h3>3. Por que Precisa da Busca Local?</h3>
+          <p>No AG puro, um salto longo cai na <strong>parede alta</strong> de outra montanha (nota bruta ruim) e morre na seleção! No <strong>Memético</strong> (<em>Fast EP</em>, Yao 1999; <em>AutoDock LGA</em>), a <strong>Busca Local desce o novo vale na hora</strong> (Painel C) e revela o novo ótimo ★!</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Divisão de papéis ideal: o Crossover explora entre bacias conhecidas; o salto de Cauchy descobre bacias isoladas; a Busca Local desce até o fundo!</span>
+      <span>Perturbações de Cauda Pesada</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 07: BASIN HOPPING — TRANSFORMAÇÃO DA PAISAGEM EM DEGRAUS -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco II • Geometria Matemática da Busca</div>
+        <h2 class="slide-title">Transformação Topográfica e Efeito "Basin Hopping": Colapso em Platôs <em>f</em>(<em>L</em>(<strong>x</strong>))</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>07</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="fig-frame" style="height:320px; padding:6px;">
+        <img src="slides_assets/fig05_basin_hopping_3d.png" style="max-height:304px;" alt="Transformação Topográfica Basin Hopping" />
+      </div>
+
+      <div class="grid-3">
+        <div class="card accent-cyan" style="padding:11px 14px;">
+          <h3>1. Operador Composto <code>F<sub>mem</sub>(x) = f(L(x))</code></h3>
+          <p>Seja <code>L: Ω → Ω*</code> o operador de Busca Local que projeta cada ponto ao estacionário da sua bacia de atração <code>ℬ<sub>k</sub></code> (<code>∇f(x*) = 0</code>). Todo <code>x ∈ ℬ<sub>k</sub></code> mapeia para o mesmo atrator: <code>L(x<sub>A</sub>) = L(x<sub>B</sub>) = L(x<sub>C</sub>) = x*</code>.</p>
+        </div>
+
+        <div class="card accent-emerald" style="padding:11px 14px;">
+          <h3>2. Discretização em Degraus Isoenergéticos</h3>
+          <p>A hipersuperfície contínua rugosa colapsa numa função seccionalmente constante sobre as partições <code>{ℬ<sub>k</sub>}</code>: elimina-se o ruído de alta frequência e amplia-se a medida de Lebesgue da região-alvo de um ponto singular para todo o volume de <code>ℬ*</code>.</p>
+        </div>
+
+        <div class="card accent-amber" style="padding:11px 14px;">
+          <h3>3. Degenerescência e Perda de Entropia</h3>
+          <p>Como o mapeamento <code>L</code> é não-injetivo (muitos-para-um dentro de cada bacia <code>ℬ<sub>k</sub></code>), múltiplos genótipos distintos colapsam no mesmo fenótipo ótimo <code>x*</code>, exigindo controle explícito de diversidade (<code>d ≥ d<sub>min</sub></code>) para evitar clonagem prematura.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Formalização clássica em otimização global e física estatística: Wales &amp; Doye (J. Phys. Chem. A, 1997) — transformação da superfície de energia potencial.</span>
+      <span>Transformação Topográfica f(L(x))</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 08: HERANÇA LAMARCKIANA VS EFEITO BALDWINIANO -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco II • Regimes de Aprendizado e Herança</div>
+        <h2 class="slide-title">Herança Lamarckiana vs. Efeito Baldwiniano: Qual Escolher?</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>08</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-45-55">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card accent-emerald">
+            <h3>1. Evolução Lamarckiana: <code>g ← L(g)</code> e <code>f ← f(L(g))</code></h3>
+            <p>O cromossomo <strong>é fisicamente alterado</strong> pela busca local. Os descendentes já nascem com os parâmetros refinados.</p>
+            <p style="margin-top:4px;"><span class="highlight-emerald">Pró:</span> Convergência muito mais rápida.<br/><span class="highlight-rose">Contra:</span> Pode extinguir diversidade rápido demais e distorcer o mapa genótipo-fenótipo se não houver filtro anti-clones.</p>
+          </div>
+
+          <div class="card accent-cyan">
+            <h3>2. Efeito Baldwiniano: <code>g</code> intacto, mas <code>f ← f(L(g))</code></h3>
+            <p>Demonstração famosa de <strong>Hinton &amp; Nowlan (1987)</strong>: mesmo sem gravar o aprendizado no DNA, indivíduos que nascem na "vizinhança do sucesso" ganham alta nota e dominam a reprodução!</p>
+            <p style="margin-top:4px;"><span class="highlight-cyan">Pró:</span> Transforma uma "agulha cega" num funil suave preservando diversidade genética!</p>
+          </div>
+        </div>
+
+        <div class="fig-frame">
+          <img src="slides_assets/fig06_lamarck_vs_baldwin.png" alt="Lamarck vs Baldwin" />
+          <div class="fig-cap">Na prática moderna: Lamarckismo combinado à gestão explícita de diversidade (curva verde) entrega o menor erro final!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Dica de Literatura: Estudos empíricos (Houck et al., 1997) mostram que misturas (ex.: 80% Lamarckiano + 20% Baldwiniano) também são altamente eficazes.</span>
+      <span>Lamarckism vs. Baldwin Effect</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 09: TEOREMA NO FREE LUNCH (WOLPERT & MACREADY, 1997) -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco II • Fundamentação Matemática</div>
+        <h2 class="slide-title">O Teorema "No Free Lunch" (1997) e o Memético Adaptativo para Cada Problema</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>09</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="formula-banner">
+        ∑<sub><em>f</em> ∈ ℱ</sub> <em>P</em>(<em>d<sub>m</sub><sup>y</sup></em> | <em>f</em>, <em>m</em>, Algoritmo A) &nbsp;=&nbsp; ∑<sub><em>f</em> ∈ ℱ</sub> <em>P</em>(<em>d<sub>m</sub><sup>y</sup></em> | <em>f</em>, <em>m</em>, Algoritmo B) &nbsp;=&nbsp; ∑<sub><em>f</em> ∈ ℱ</sub> <em>P</em>(<em>d<sub>m</sub><sup>y</sup></em> | <em>f</em>, <em>m</em>, Busca Aleatória)
+        <div class="formula-sub">Teorema No Free Lunch (Wolpert &amp; Macready, IEEE TEC 1997): Na média uniforme sobre TODAS as funções matemáticas possíveis, nenhum algoritmo supera o chute aleatório!</div>
+      </div>
+
+      <div class="grid-2" style="margin-top:4px;">
+        <div class="card accent-amber">
+          <h3>O que o Teorema Realmente Ensina?</h3>
+          <ul>
+            <li>Não existe um "Super Algoritmo Universal Cego" que seja campeão em qualquer problema sem saber nada sobre ele.</li>
+            <li>Se um algoritmo vai muito bem em problemas do mundo real (contínuos suaves, rotas euclidianas, física), ele paga o preço indo mal em funções de ruído branco totalmente desconexas!</li>
+            <li><strong>Corolário Fundamental:</strong> A única maneira matemática de superar algoritmos genéricos em uma classe de problemas reais é <strong>acoplar estrutura específica daquela classe dentro dos operadores de busca</strong>!</li>
+          </ul>
+        </div>
+
+        <div class="card accent-emerald">
+          <h3>Como o Memético se Adapta a Cada Problema?</h3>
+          <p>O <strong>arcabouço externo evolutivo</strong> continua modular e reutilizável, enquanto o <strong>operador de Busca Local (o Meme)</strong> injeta física pura do domínio:</p>
+          <ul style="margin-top:6px;">
+            <li><strong>Em Rotas 3D:</strong> Desigualdade triangular via <code>2-opt</code> e <code>SWAP*</code>.</li>
+            <li><strong>Em Aerodinâmica:</strong> Suavidade da derivada segunda da casca (<em>Adjoint</em>).</li>
+            <li><strong>Em Astrodinâmica:</strong> Continuidade orbital de Kepler/Lambert (<em>SQP</em>).</li>
+            <li><strong>Em Moléculas:</strong> Gradiente local de Van der Waals (<em>Solis-Wets</em>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Conclusão teórica: Algoritmos Meméticos são a materialização direta da lição prática do Teorema No Free Lunch!</span>
+      <span>Wolpert &amp; Macready (1997)</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 10: EPISTASIA E VARIÁVEIS FORTEMENTE ACOPLADAS -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco II • Análise de Falha dos Evolutivos Puros</div>
+        <h2 class="slide-title">Epistasia: Por que o AG Puro Destrói Soluções em Variáveis Acopladas?</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>10</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-45-55">
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div class="card accent-rose">
+            <h3>O que é Epistasia (Não-Separabilidade)?</h3>
+            <p>Em genética e otimização, dizemos que há <strong>forte epistasia</strong> quando o efeito de alterar um parâmetro <code>x₁</code> depende criticamente do valor simultâneo de outro parâmetro <code>x₂</code>:</p>
+            <ul style="margin-top:5px;">
+              <li><strong>Exemplo na Asa:</strong> Enflecar a asa (<code>x₁</code>) só melhora o <code>L/D</code> se torcermos o <em>washout</em> da ponta (<code>x₂</code>) junto!</li>
+              <li><strong>Exemplo Espacial:</strong> Mudar a data de partida (<code>x₁</code>) exige mudar o tempo de voo até Vênus (<code>x₂</code>) na mesma proporção!</li>
+            </ul>
+          </div>
+
+          <div class="card accent-cyan">
+            <h3>O Desastre do Crossover s/ Busca Local</h3>
+            <p>Veja no gráfico de Rosenbrock ao lado (vale parabólico estreito <code>x₂ = x₁²</code>): cruzar dois pais ótimos <code>P₁</code> e <code>P₂</code> por combinação linear gera o filho bruto <strong><code>X</code> vermelho fora da curva</strong>, numa barreira altíssima! Só a <strong>seta verde da Busca Local</strong> devolve o filho ao vale acoplado!</p>
+          </div>
+        </div>
+
+        <div class="fig-frame">
+          <img src="slides_assets/fig07_epistasia_vale_curvo.png" alt="Epistasia no Vale Curvo de Rosenbrock" />
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Problemas separáveis (f(x) = f₁(x₁) + f₂(x₂)) são fáceis para AG puro; problemas reais de engenharia são quase sempre fortemente acoplados!</span>
+      <span>Epistasis &amp; Non-Separable Landscapes</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 11: ORÇAMENTO COMPUTACIONAL (FEs) E REGRAS DE DESIGN -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco II • Projeto de Engenharia de Algoritmos</div>
+        <h2 class="slide-title">Comparação Justa por Orçamento (FEs) e as 4 Decisões de Krasnogor &amp; Smith</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>11</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-45-55">
+        <div class="card accent-amber" style="display:flex; flex-direction:column; justify-content:center;">
+          <h3>Cuidado Metodológico: Gerações ≠ Tempo!</h3>
+          <p style="margin-bottom:8px;">1 geração memética gasta mais avaliações de função (<code>FEs</code>) que 1 geração de AG puro. Por isso, <strong>toda comparação científica séria fixa o total de FEs ou o tempo de relógio (CPU)!</strong></p>
+
+          <h3>As 4 Perguntas de Projeto (Regra de Hart, 1994):</h3>
+          <ul>
+            <li><strong>1. Frequência (<em>p<sub>ls</sub></em>):</strong> Refinar 100% da população ou só os <strong>10%–20% mais promissores</strong> / novos saltos?</li>
+            <li><strong>2. Profundidade:</strong> Rodar poucos passos rápidos no início e aprofundar perto da convergência!</li>
+            <li><strong>3. Escolha de Quem Refinar:</strong> Priorizar filhos distantes (exploradores) e elites atuais.</li>
+            <li><strong>4. Qual Operador Local:</strong> Alternar vizinhanças rápidas e exatas conforme a fase.</li>
+          </ul>
+        </div>
+
+        <div class="fig-frame">
+          <img src="slides_assets/fig08_orcamento_fe_boxplot.png" alt="Convergência por FEs e Boxplot" />
+          <div class="fig-cap">Mesmo descontando o custo das avaliações locais, o Memético Seletivo atinge erro ~0,1% com variância mínima em 30 execuções!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Referência clássica: Hart, W. E. (1994), "Adaptive Global Optimization with Local Search" &amp; Krasnogor &amp; Smith (IEEE TEC, 2005).</span>
+      <span>Orçamento de Fitness &amp; Estatística</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 12: SÍNTESE DO BLOCO II — ORGANOGRAMA COMPLETO DO ALGORITMO MEMÉTICO -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco II • Síntese Operacional Completa do Bloco</div>
+        <h2 class="slide-title">Arquitetura Operacional do Algoritmo Memético: Organograma de Fluxo</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>12</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="card" style="background:#081122; padding:12px 18px; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(148,163,184,0.16); padding-bottom:7px; font-size:11.5px; white-space:nowrap;">
+          <span style="font-weight:800; color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">Fluxo Canônico Competente (Evolução Global + Meme Local + Gestão de Entropia)</span>
+          <div style="display:flex; gap:14px; font-weight:700; font-size:11.5px;">
+            <span style="color:#7dd3fc;">■ Exploração Global</span>
+            <span style="color:#e9d5ff;">■ Fuga de Barreira</span>
+            <span style="color:#6ee7b7;">■ Meme (Busca Local)</span>
+            <span style="color:#fbbf24;">■ Controle de Diversidade</span>
+          </div>
+        </div>
+
+        <svg viewBox="0 0 1140 465" width="100%" height="458" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+            </marker>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+            </marker>
+            <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+            </marker>
+            <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+            </marker>
+          </defs>
+
+          <!-- LINHA 1: Inicialização -> Educação Inicial -> Critério de Parada -> Saída -->
+          <rect x="64" y="16" width="235" height="62" rx="10" fill="#102341" stroke="#38bdf8" stroke-width="2"/>
+          <text x="181" y="42" fill="#7dd3fc" font-size="13.5" font-weight="bold" text-anchor="middle">1. População Inicial P₀</text>
+          <text x="181" y="62" fill="#cbd5e1" font-size="11.5" text-anchor="middle">Amostragem diversa em Ω (N ind.)</text>
+
+          <line x1="299" y1="47" x2="338" y2="47" stroke="#10b981" stroke-width="2.3" marker-end="url(#arr-green)"/>
+
+          <rect x="342" y="16" width="275" height="62" rx="10" fill="#072b27" stroke="#10b981" stroke-width="2"/>
+          <text x="479" y="42" fill="#6ee7b7" font-size="13.5" font-weight="bold" text-anchor="middle">2. Educação Inicial: xᵢ ← L(xᵢ)</text>
+          <text x="479" y="62" fill="#cbd5e1" font-size="11.5" text-anchor="middle">Colapsa P₀ p/ mínimos de N bacias</text>
+
+          <line x1="617" y1="47" x2="656" y2="47" stroke="#f59e0b" stroke-width="2.3" marker-end="url(#arr-amber)"/>
+
+          <!-- Losango 1: Critério de Parada -->
+          <polygon points="790,10 920,47 790,84 660,47" fill="#161f38" stroke="#f59e0b" stroke-width="2.2"/>
+          <text x="790" y="44" fill="#fde047" font-size="12.5" font-weight="bold" text-anchor="middle">FEs ≥ FEs_max</text>
+          <text x="790" y="61" fill="#cbd5e1" font-size="11" text-anchor="middle">ou convergiu?</text>
+
+          <line x1="920" y1="47" x2="966" y2="47" stroke="#10b981" stroke-width="2.3" marker-end="url(#arr-green)"/>
+          <text x="942" y="39" fill="#6ee7b7" font-size="11.5" font-weight="bold" text-anchor="middle">SIM</text>
+
+          <rect x="970" y="20" width="154" height="54" rx="26" fill="#063729" stroke="#34d399" stroke-width="2.4"/>
+          <text x="1047" y="44" fill="#6ee7b7" font-size="13" font-weight="bold" text-anchor="middle">Retorna x_best*</text>
+          <text x="1047" y="61" fill="#e2e8f0" font-size="10.8" text-anchor="middle">argmin f(x), x ∈ Pₜ</text>
+
+          <!-- Seta NÃO descendo para a Linha 2 (Operadores Globais) -->
+          <path d="M 790 84 L 790 108 L 195 108 L 195 130" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arr-cyan)"/>
+          <text x="808" y="101" fill="#7dd3fc" font-size="11.5" font-weight="bold">NÃO</text>
+
+          <!-- LINHA 2: Seleção -> Crossover -> Mutação Cauda Pesada -->
+          <rect x="64" y="134" width="262" height="68" rx="10" fill="#102341" stroke="#38bdf8" stroke-width="2"/>
+          <text x="195" y="162" fill="#7dd3fc" font-size="13.5" font-weight="bold" text-anchor="middle">3. Seleção Sensível à Diversidade</text>
+          <text x="195" y="183" fill="#cbd5e1" font-size="11.5" text-anchor="middle">Combina rank de Fitness + Distância em Pₜ</text>
+
+          <line x1="326" y1="168" x2="376" y2="168" stroke="#38bdf8" stroke-width="2.3" marker-end="url(#arr-cyan)"/>
+
+          <rect x="380" y="134" width="290" height="68" rx="10" fill="#102341" stroke="#38bdf8" stroke-width="2"/>
+          <text x="525" y="162" fill="#7dd3fc" font-size="13.5" font-weight="bold" text-anchor="middle">4. Crossover Estrutural (p₁, p₂ → c)</text>
+          <text x="525" y="183" fill="#cbd5e1" font-size="11.5" text-anchor="middle">Recombina 2 mínimos → salta p/ bacia nova</text>
+
+          <line x1="670" y1="168" x2="720" y2="168" stroke="#c084fc" stroke-width="2.3" marker-end="url(#arr-purple)"/>
+
+          <rect x="724" y="134" width="305" height="68" rx="10" fill="#21153b" stroke="#c084fc" stroke-width="2"/>
+          <text x="876" y="162" fill="#e9d5ff" font-size="13.5" font-weight="bold" text-anchor="middle">5. Perturbação / Cauda Pesada (c')</text>
+          <text x="876" y="183" fill="#cbd5e1" font-size="11.5" text-anchor="middle">Cauchy / Lévy (contínuo) ou Kick (discreto)</text>
+
+          <path d="M 876 202 L 876 226 L 260 226 L 260 247" fill="none" stroke="#c084fc" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+
+          <!-- LINHA 3: Losango Filtro Busca Local -> Caixa Meme Local (Lamarck vs Baldwin) -->
+          <polygon points="260,250 422,289 260,328 98,289" fill="#151f38" stroke="#10b981" stroke-width="2.2"/>
+          <text x="260" y="285" fill="#6ee7b7" font-size="12.5" font-weight="bold" text-anchor="middle">Refinar Filho?</text>
+          <text x="260" y="303" fill="#cbd5e1" font-size="11" text-anchor="middle">u &lt; p_LS ou Surrogate Top</text>
+
+          <line x1="422" y1="289" x2="482" y2="289" stroke="#10b981" stroke-width="2.3" marker-end="url(#arr-green)"/>
+          <text x="451" y="281" fill="#6ee7b7" font-size="11.5" font-weight="bold" text-anchor="middle">SIM</text>
+
+          <rect x="486" y="251" width="543" height="76" rx="10" fill="#062c26" stroke="#10b981" stroke-width="2.4"/>
+          <text x="757" y="278" fill="#6ee7b7" font-size="14" font-weight="bold" text-anchor="middle">6. MEME — Busca Local Intensiva do Domínio: c* ← L(c', I_max)</text>
+          <text x="757" y="299" fill="#e2e8f0" font-size="11.5" text-anchor="middle">Desce a bacia até estacionariedade (∇f(c*) ≈ 0 ou ótimo local k-opt / SWAP*)</text>
+          <text x="757" y="317" fill="#fde047" font-size="11.3" font-weight="bold" text-anchor="middle">Herança Lamarckiana: c' ← c* e f ← f(c*)   |   Efeito Baldwiniano: mantém c' e avalia f ← f(c*)</text>
+
+          <!-- Ramo NÃO contornando limpo até o Losango Anti-Clones (sem cruzar a caixa 7b!) -->
+          <path d="M 260 328 L 260 350 L 420 350 L 420 376" fill="none" stroke="#94a3b8" stroke-width="1.9" stroke-dasharray="6,4" marker-end="url(#arr-muted)"/>
+          <text x="338" y="344" fill="#94a3b8" font-size="10.8" font-weight="bold" text-anchor="middle">NÃO (avalia f(c'))</text>
+
+          <!-- Seta saindo do Meme para o Losango Anti-Clones -->
+          <path d="M 757 327 L 757 350 L 530 350 L 530 376" fill="none" stroke="#10b981" stroke-width="2.2" marker-end="url(#arr-green)"/>
+
+          <!-- LINHA 4: Losango Clone? -> Descarta/Perturba OU Atualiza Sobreviventes P_{t+1} -->
+          <polygon points="475,365 622,398 475,431 328,398" fill="#161f38" stroke="#f59e0b" stroke-width="2.2"/>
+          <text x="475" y="395" fill="#fde047" font-size="12.2" font-weight="bold" text-anchor="middle">Clone na Bacia?</text>
+          <text x="475" y="411" fill="#cbd5e1" font-size="10.8" text-anchor="middle">dist(c*, Pₜ) &lt; d_min</text>
+
+          <!-- Ramo SIM (Clone detectado -> Descarta/Muta) -->
+          <line x1="622" y1="398" x2="684" y2="398" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+          <text x="652" y="390" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">SIM</text>
+
+          <rect x="688" y="368" width="341" height="60" rx="10" fill="#2b1912" stroke="#f59e0b" stroke-width="1.9"/>
+          <text x="858" y="394" fill="#fdba74" font-size="12.8" font-weight="bold" text-anchor="middle">7a. Bloqueio de Clone / Reinício Parcial</text>
+          <text x="858" y="414" fill="#cbd5e1" font-size="11.2" text-anchor="middle">Rejeita duplicata (ou reinicia fração se Pₜ estagnou)</text>
+
+          <!-- Ramo NÃO (Novo ótimo local distinto -> Entra na Seleção de Sobreviventes e fecha laço t <- t+1) -->
+          <path d="M 475 431 L 475 450 L 185 450 L 185 436" fill="none" stroke="#10b981" stroke-width="2.2" marker-end="url(#arr-green)"/>
+          <text x="345" y="445" fill="#6ee7b7" font-size="11" font-weight="bold">NÃO (Bacia Distinta → Insere em Pₜ₊₁)</text>
+
+          <rect x="64" y="376" width="242" height="58" rx="10" fill="#171e36" stroke="#38bdf8" stroke-width="2"/>
+          <text x="185" y="401" fill="#7dd3fc" font-size="12.8" font-weight="bold" text-anchor="middle">7b. Atualiza Pₜ₊₁ (Elitismo + Div.)</text>
+          <text x="185" y="420" fill="#cbd5e1" font-size="11" text-anchor="middle">Mantém os N melhores mínimos distintos</text>
+
+          <!-- Calha Esquerda de Retorno ao Losango 1 (Próxima Geração t <- t+1) -->
+          <path d="M 64 405 L 26 405 L 26 5" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+          <path d="M 26 5 L 790 5 L 790 9" fill="none" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arr-cyan)"/>
+          <text x="17" y="235" fill="#38bdf8" font-size="12" font-weight="bold" transform="rotate(-90 17,235)" text-anchor="middle">Avança Geração (t ← t + 1) • Contabiliza FEs</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Arquitetura canônica consolidada (Moscato, 1989; Hart, 1994; Krasnogor &amp; Smith, 2005; Vidal, 2022): une todos os conceitos do Bloco II num único ciclo fechado.</span>
+      <span>Síntese Operacional do Bloco II</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 13: AS 3 GERAÇÕES HISTÓRICAS ATÉ O ESTADO DA ARTE -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco III • Evolução Arquitetural e Estado da Arte (SOTA)</div>
+        <h2 class="slide-title">Taxonomia Evolutiva da Área: Da Hibridização Fixa à Computação Memética com IA</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>13</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-3" style="height:100%;">
+        <div class="card accent-cyan" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="badge b-cyan" style="margin-bottom:8px;">1ª GERAÇÃO (CANÔNICA / FIXA)</span>
+            <h3>Operador Local Determinístico de Domínio</h3>
+            <p style="margin-top:6px;">Acoplamento entre busca populacional e <strong>vizinhanças locais fixas</strong> projetadas analiticamente pelo especialista do domínio, aliadas ao controle explícito de diversidade.</p>
+            <ul style="margin-top:8px;">
+              <li><strong>Otimização Contínua:</strong> <em>AutoDock LGA</em> (Morris et al., 1998) — AG + busca estocástica local de <em>Solis-Wets</em>.</li>
+              <li><strong>Otimização Combinatória:</strong> <em>HGS-CVRP</em> (Vidal, 2012–2022) — vizinhança <code>SWAP*</code> + sobrevivência por <em>Biased Fitness</em>.</li>
+            </ul>
+          </div>
+          <div style="font-size:11.5px; color:#94a3b8; border-top:1px solid #1e293b; padding-top:6px;">Característica: Estrutura do operador local é estática ao longo da execução.</div>
+        </div>
+
+        <div class="card accent-purple" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="badge" style="background:rgba(192,132,252,0.2); color:#e9d5ff; margin-bottom:8px;">2ª GERAÇÃO (AUTO-ADAPTATIVA)</span>
+            <h3>Algoritmos Multimeme &amp; Co-Evolutivos</h3>
+            <p style="margin-top:6px;">Sistemas introduzidos por <strong>Krasnogor, Ong &amp; Neri</strong> nos quais uma carteira de múltiplos operadores locais compete online junto às soluções:</p>
+            <ul style="margin-top:8px;">
+              <li><strong>Self-Adaptive Multimemes:</strong> Cada indivíduo carrega <code>[Genes da Solução | Tag do Meme]</code> herdada e mutada evolutivamente.</li>
+              <li><strong>Hiper-Heurísticas Online:</strong> Alocação dinâmica de orçamento proporcional à taxa empírica de melhoria em cada estágio da busca.</li>
+            </ul>
+          </div>
+          <div style="font-size:11.5px; color:#94a3b8; border-top:1px solid #1e293b; padding-top:6px;">Avanço: Autonomia estatística para alternar vizinhanças sem ajuste manual.</div>
+        </div>
+
+        <div class="card accent-emerald" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="badge b-green" style="margin-bottom:8px;">3ª GERAÇÃO (APRENDIZADO DE MÁQUINA)</span>
+            <h3>Controle por Reforço Profundo &amp; Surrogates</h3>
+            <p style="margin-top:6px;">Integração em malha fechada entre otimização memética, <strong>Aprendizado por Reforço Profundo (DRL)</strong> e <strong>Modelos Substitutos Probabilísticos</strong>:</p>
+            <ul style="margin-top:8px;">
+              <li><strong>DRL-MA (Q-Network):</strong> Política neural <code>π<sub>θ</sub>(a | s<sub>t</sub>)</code> seleciona operadores e intensidade a partir do estado entrópico da população.</li>
+              <li><strong>Surrogate-Assisted MA (Kriging GP):</strong> Busca local virtual via <em>Upper Confidence Bound</em> (<code>μ + κσ</code>), reduzindo avaliações físicas caras.</li>
+            </ul>
+          </div>
+          <div style="font-size:11.5px; color:#34d399; border-top:1px solid #1e293b; padding-top:6px;">Aplicação no Bloco IV: Posicionamento 3D de Drones-Relé 5G sob sombra topográfica.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Taxonomia fundamentada em Krasnogor &amp; Smith (IEEE TEC, 2005), Ong et al. (IEEE TEC, 2006), Molina et al. (IEEE CEC, 2018) e literatura DRL-MA recente.</span>
+      <span>Evolução Histórica: 1ª a 3ª Geração</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 14: 1ª GERAÇÃO CONSOLIDADA — HGS DE THIBAUT VIDAL -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco III • Marco Consolidado de 1ª Geração (Vizinhança Determinística)</div>
+        <h2 class="slide-title">1ª Geração em Otimização Combinatória: Hybrid Genetic Search (HGS — Vidal, 2012–2022)</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>14</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-45-55">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card accent-purple">
+            <h3>1. Relaxação Adaptativa de Inviabilidade (<code>ω<sub>pen</sub></code>)</h3>
+            <p>Sob restrições rígidas de capacidade e janela temporal, o espaço viável fragmenta-se em componentes desconexas. O HGS mantém subpopulações viável e inviável, modulando o multiplicador <code>ω<sub>pen</sub></code> para atravessar regiões inviáveis controladas rumo a bacias de menor custo.</p>
+          </div>
+
+          <div class="card accent-emerald">
+            <h3>2. Seleção de Sobreviventes via <em>Biased Fitness</em></h3>
+            <p>Para neutralizar a degenerescência provocada pela busca local intensiva (<code>2-opt</code>, <code>Relocate</code>, <code>SWAP*</code>), o critério de sobrevivência acopla qualidade e entropia métrica:</p>
+            <p style="text-align:center; font-weight:700; color:#34d399; margin-top:4px;">
+              BF(i) = Rank<sub>Custo</sub>(i) + (1 − n<sub>elite</sub> / N) · Rank<sub>Distância</sub>(i)
+            </p>
+            <p style="margin-top:4px;">Soluções fenotipicamente idênticas recebem rank de distância máximo e são descartadas determinísticamente.</p>
+          </div>
+        </div>
+
+        <div class="fig-frame">
+          <img src="slides_assets/fig09_hgs_inviavel_diversidade.png" alt="HGS Inviável e Biased Fitness" />
+          <div class="fig-cap">Referência do 12th DIMACS Implementation Challenge e núcleo algorítmico da biblioteca industrial PyVRP.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Operador inter-rotas SWAP* avaliado em complexidade amortizada O(n²) restrita à lista de vizinhança granular k-NN.</span>
+      <span>1ª Geração: HGS-CVRP (Vidal, 2022)</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 15: CASO DE USO 3D (SIMULAÇÃO 3) — FORMULAÇÃO FÍSICA 5G EM MONTANHAS -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco IV • Estudo de Caso 3D de 3ª Geração (Formulação Matemática e Física)</div>
+        <h2 class="slide-title">Posicionamento 3D de Drones-Relé 5G mmWave (28 GHz) sob Sombra Topográfica</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>15</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="formula-banner" style="padding:9px 16px;">
+        max<sub><strong>x</strong> ∈ Ω ⊂ ℝ<sup>16</sup></sub> &nbsp; <em>J</em>(<strong>x</strong>) &nbsp;=&nbsp;
+        <span style="color:#34d399;">(100 / <em>W</em>) ∑<sub><em>m</em>=1</sub><sup>124</sup> <em>w<sub>m</sub></em> · σ(SINR<sub><em>m</em></sub>(<strong>x</strong>) − γ<sub>th</sub>)</span>
+        &nbsp;−&nbsp; <span style="color:#fbbf24;">λ<sub>E</sub> ∑<sub><em>k</em>=1</sub><sup>4</sup> max(0, Δ<em>h<sub>k</sub></em> − <em>h</em><sub>0</sub>)<sup>2</sup></span>
+        &nbsp;−&nbsp; <span style="color:#fb7185;">λ<sub>B</sub> ∑<sub><em>e</em> ∈ MST(<strong>x</strong>)</sub> max(0, <em>d<sub>e</sub></em> − <em>d</em><sub>max</sub>)<sup>2</sup></span>
+        <div class="formula-sub">Vetor de decisão contínuo 16D: 4 VANTs-Relé × [posição horizontal x<sub>k</sub>, z<sub>k</sub> ∈ [-8, 8] km, altitude relativa Δh<sub>k</sub>, azimute direcional Phased-Array φ<sub>k</sub> ∈ [-π, π]]</div>
+      </div>
+
+      <div class="grid-3" style="margin-top:6px;">
+        <div class="card accent-rose">
+          <h3>1. Ray-Casting 3D &amp; Difração Knife-Edge</h3>
+          <p>Em ondas milimétricas (<code>28 GHz</code>), o relevo montanhoso <code>H(x, z)</code> bloqueia severamente a propagação. Para cada par drone-receptor, avalia-se a intrusão topográfica ao longo do raio 3D:</p>
+          <p style="text-align:center; font-weight:700; color:#fda4af; margin:6px 0;">
+            δ<sub>obs</sub> = max<sub>s ∈ (0,1)</sub> [ H(<strong>p</strong><sub>k</sub> + sΔ<strong>p</strong>) − y<sub>raio</sub>(s) ]
+          </p>
+          <p>Se <code>δ<sub>obs</sub> &gt; 0</code> (regime <em>NLOS</em>), incide atenuação por difração <code>L<sub>sombra</sub> ∈ [19,5; 44,0] dB</code>, criando bacias descontínuas severas.</p>
+        </div>
+
+        <div class="card accent-cyan">
+          <h3>2. Acoplamento Epistático Posição–Azimute</h3>
+          <p>Cada drone opera uma antena direcional <em>Phased-Array</em> com ganho angular estreito <code>G(Δφ) = G<sub>max</sub> cos<sup>6</sup>(Δφ/2)</code> e interferência co-canal sobre os demais feixes:</p>
+          <p style="text-align:center; font-weight:700; color:#7dd3fc; margin:6px 0;">
+            SINR<sub>m</sub> = P<sub>rx,k*</sub> / ( N<sub>0</sub> + α ∑<sub>j ≠ k*</sub> P<sub>rx,j</sub> )
+          </p>
+          <p>Deslocar <code>(x<sub>k</sub>, z<sub>k</sub>)</code> sem rotacionar simultaneamente <code>φ<sub>k</sub></code> desalinha o lóbulo principal e colapsa o <code>SINR<sub>m</sub></code> abaixo do limiar <code>γ<sub>th</sub> = 8,5 dB</code>.</p>
+        </div>
+
+        <div class="card accent-amber">
+          <h3>3. Restrição de Malha Aérea Backhaul</h3>
+          <p>Os 4 drones não operam isolados: devem sustentar uma árvore geradora mínima (<code>MST</code>) de enlaces ópticos/rádio inter-drones com alcance <code>d<sub>e</sub> ≤ 8,6 km</code> e altitude econômica de pairagem.</p>
+          <ul style="margin-top:6px;">
+            <li><strong>Custo Computacional Exato:</strong> <code>124 × 4 × 8 = 3.968</code> consultas topográficas 3D por avaliação de função (<code>FE</code>).</li>
+            <li><strong>Motivação p/ 3ª Geração:</strong> Substituir varreduras cegas caras por modelo substituto <em>Kriging</em> + controle <em>DRL</em>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Modelagem eletromagnética compatível com recomendações 3GPP TR 38.901 (mmWave Urban/Rural Macro + Knife-Edge Diffraction) implementada em tempo real no simulador.</span>
+      <span>Formulação Física 3D: 5G mmWave &amp; Ray-Casting</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 16: ARQUITETURA DE 3ª GERAÇÃO NO CASO 5G (KRIGING GP + Q-LEARNING) -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco IV • Motores de Inteligência Artificial Acoplados à Simulação 3D</div>
+        <h2 class="slide-title">Arquitetura no Caso 5G: Processo Gaussiano Kriging UCB + Rede Neural Q-Learning</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>16</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-2" style="height:100%;">
+        <div class="card accent-amber" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="badge b-amber" style="margin-bottom:6px;">MÓDULO IA 1 • SURROGATE-ASSISTED MA (KRIGING ONLINE)</span>
+            <h3>Processo Gaussiano RBF com Tratamento Circular em <em>S</em>¹</h3>
+            <p style="margin-top:5px;">Um banco dinâmico de amostras exatas <code>𝒟<sub>t</sub> = {(<strong>x</strong><sub>i</sub>, J<sub>i</sub>)}</code> ajusta a cada geração o sistema linear regularizado <code>(K + λI)<strong>α</strong> = <strong>y</strong> − ȳ</code> via eliminação de Gauss-Jordan com núcleo anisotrópico periódico nos azimutes <code>φ<sub>k</sub></code>:</p>
+            <div class="formula-banner" style="margin:8px 0; padding:8px 10px; font-size:13.2px;">
+              μ̂(<strong>x</strong>) = <em>ȳ</em> + <strong>k</strong>(<strong>x</strong>)<sup>⊤</sup><strong>α</strong>, &nbsp;&nbsp;
+              σ̂<sup>2</sup>(<strong>x</strong>) = <em>k</em>(<strong>x</strong>,<strong>x</strong>) − <strong>k</strong>(<strong>x</strong>)<sup>⊤</sup>(<em>K</em> + λ<em>I</em>)<sup>−1</sup><strong>k</strong>(<strong>x</strong>)
+            </div>
+            <ul>
+              <li><strong>Pré-Seleção Memética Seletiva:</strong> Apenas descendentes promissores sob o critério otimista <code>UCB(<strong>x</strong>) = μ̂(<strong>x</strong>) + κ·σ̂(<strong>x</strong>)</code> recebem orçamento de busca local.</li>
+              <li><strong>Triagem Virtual 13:1:</strong> O Meme 3 avalia <code>26</code> perturbações candidatas a custo zero no GP e valida apenas as <code>2</code> líderes no <em>ray-casting</em> 3D exato!</li>
+            </ul>
+          </div>
+          <div style="font-size:11.3px; color:#fde68a; border-top:1px solid rgba(245,158,11,0.25); padding-top:6px;">
+            Convergência real observada: erro <em>out-of-sample</em> cai de ±14,5% (Ger. 0) para ±5,0% (Ger. 65).
+          </div>
+        </div>
+
+        <div class="card accent-purple" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="badge" style="background:rgba(192,132,252,0.2); color:#e9d5ff; margin-bottom:6px;">MÓDULO IA 2 • CONTROLADOR NEURAL Q-LEARNING (5 → 10 → 3)</span>
+            <h3>Carteira de 3 Memes Locais Arbitrada por TD-Backprop</h3>
+            <p style="margin-top:5px;">Uma rede MLP <em>LeakyReLU</em> (<code>5</code> entradas → <code>10</code> neurônios ocultos → <code>3</code> valores <code>Q<sub>θ</sub></code>) lê o estado online da busca e seleciona estocasticamente entre três operadores locais:</p>
+            <ul style="margin-top:7px;">
+              <li><strong style="color:#38bdf8;">Meme 1 — Subida Topográfica Anti-Sombra (LOS):</strong> Perturba coordenadas <code>(x<sub>k</sub>, z<sub>k</sub>, Δh<sub>k</sub>)</code> do drone com pior bloqueio na direção do gradiente de elevação das cristas, rompendo zonas <em>NLOS</em>.</li>
+              <li><strong style="color:#e9d5ff;">Meme 2 — Alinhamento Phased-Array &amp; SINR:</strong> Busca coordenada acoplada nos azimutes <code>φ<sub>k</sub></code> e recuo lateral para maximizar ganho direcional e mitigar interferência co-canal.</li>
+              <li><strong style="color:#34d399;">Meme 3 — Busca Local Virtual Kriging UCB:</strong> Exploração multivariável acelerada pelo modelo substituto Gaussiano quando <code>RMSE<sub>GP</sub></code> atinge regime confiável.</li>
+            </ul>
+          </div>
+          <div style="font-size:11.3px; color:#e9d5ff; border-top:1px solid rgba(192,132,252,0.25); padding-top:6px;">
+            Comportamento emergente: a rede prioriza Memes 1/2 nas fases de sombra e eleva π<sub>θ</sub>(Meme 3) &gt; 50% após o GP convergir!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Implementação 100% autêntica em JavaScript ES6 (relay5gDrLMaSolver.js): sem trajetórias pré-gravadas; toda semente executa GP + Backprop + Ray-Casting em ~650 ms.</span>
+      <span>Kriging Surrogate + Neural Q-Controller</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 17: RESULTADOS EXPERIMENTAIS 3D E SIMULAÇÃO WEBGL AO VIVO -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco IV • Validação Experimental e Simulador Interativo WebGL 3D</div>
+        <h2 class="slide-title">Resultados no Cenário Montanhoso 3D: DRL-MA + Kriging vs. AG Tradicional Puro</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>17</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="fig-frame" style="height:316px; padding:6px;">
+        <img src="slides_assets/fig15_5g_mountain_results.png" style="max-height:300px;" alt="Resultados Reais 5G 3D DRL-MA + Kriging" />
+      </div>
+
+      <div class="grid-3">
+        <div class="card accent-emerald" style="padding:10px 14px;">
+          <h3>1. Ganho de Cobertura (+23,1 pts)</h3>
+          <p>Partindo da mesma população inicial no vale central sombreado (<code>20,9%</code> de cobertura), o <strong>DRL-MA + Kriging</strong> posiciona os 4 drones nas cristas de visada limpa e atinge <strong>89,7%</strong> (<code>SINR médio 14,8 dB</code>), contra <strong>66,7%</strong> do AG Puro retido na barreira de sombra.</p>
+        </div>
+
+        <div class="card accent-cyan" style="padding:10px 14px;">
+          <h3>2. Consistência Multi-Semente (9 / 9)</h3>
+          <p>Avaliado em 9 sementes estocásticas independentes consecutivas (<code>Seeds 42..194</code>), o controlador memético de 3ª geração supera o AG Puro em <strong>100% das execuções</strong> (cobertura até <code>91,0%</code> e erro final do Kriging até <code>±2,2%</code>).</p>
+        </div>
+
+        <div class="card accent-purple" style="padding:10px 14px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <h3>3. Demonstração WebGL 3D Ao Vivo</h3>
+            <p>Inspeção interativa em tempo real da malha topográfica iluminada, cones <em>Phased-Array</em>, raios <em>LOS/NLOS</em>, evolução da política neural <code>π<sub>θ</sub>(a|s)</code> e botão <em>Nova Semente</em>:</p>
+          </div>
+          <div style="margin-top:6px; text-align:center;">
+            <a class="demo-link-pill" href="http://127.0.0.1:5174/?proto=5g" target="_blank">📡 Abrir Simulação 3D 5G (DRL-MA + Kriging)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>O ambiente WebGL (http://127.0.0.1:5174/) inclui ainda 2 protótipos complementares de engenharia contínua: Asa Transônica CFD 3D e Missão Interplanetária MGA.</span>
+      <span>Resultados Experimentais &amp; Demo 3D</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 18: SÍNTESE FINAL, GUIA DE DECISÃO E REFERÊNCIAS -->
+  <!-- ====================================================================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="section-tag">Bloco IV • Conclusão &amp; Guia Prático de Engenharia de Otimização</div>
+        <h2 class="slide-title">Síntese Geral: Critérios de Adoção de Algoritmos Meméticos e Referências</h2>
+      </div>
+      <span class="slide-num-pill">Slide <strong>18</strong> / 18</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div class="card accent-emerald">
+            <h3>✅ Critérios Técnicos: Quando Adotar Computação Memética?</h3>
+            <ul>
+              <li><strong>Multimodalidade Severa c/ Bacias Estreitas:</strong> Problemas onde configurações próximas ao ótimo global exibem custo bruto elevado sem refinamento local (propagação 3D, aerodinâmica, rotas restritas).</li>
+              <li><strong>Forte Acoplamento Epistático:</strong> Variáveis não-separáveis onde operadores de recombinação cegos violam variedades curvas de otimalidade.</li>
+              <li><strong>Avaliações Físicas Custosas (3ª Geração):</strong> Acoplar modelos substitutos (<em>Kriging / Redes Neurais</em>) reduz ordens de grandeza no número de simulações exatas na busca local.</li>
+              <li><em>Contra-indicação:</em> Problemas unimodais suaves (prefira métodos de gradiente/BFGS puros) ou funções sem estrutura métrica local explorável.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-cyan">
+            <h3>🎯 Três Princípios Fundamentais do Seminário</h3>
+            <ol>
+              <li><em>"Operadores globais identificam bacias promissoras; o operador local colapsa a paisagem nos seus atratores estacionários f(L(x))."</em></li>
+              <li><em>"Incorporar estrutura física ou combinatória no Meme é a resposta construtiva direta ao Teorema No Free Lunch."</em></li>
+              <li><em>"Da 1ª à 3ª geração, a chave evoluiu da hibridização determinística (HGS) para o controle fechado com IA e modelos substitutos (DRL-MA + Kriging)."</em></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card accent-purple" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <h3>📚 Referências Bibliográficas Fundamentais</h3>
+            <ul style="font-size:11.9px; gap:6px; margin-top:6px;">
+              <li><strong>Moscato, P. (1989).</strong> <em>On Evolution, Search, Optimization, Genetic Algorithms and Martial Arts: Towards Memetic Algorithms.</em> Caltech C3P Report 826.</li>
+              <li><strong>Hinton, G. E., &amp; Nowlan, S. J. (1987).</strong> <em>How Learning Can Guide Evolution.</em> Complex Systems, 1(3), 495–502.</li>
+              <li><strong>Wolpert, D. H., &amp; Macready, W. G. (1997).</strong> <em>No Free Lunch Theorems for Optimization.</em> IEEE Trans. Evolutionary Computation, 1(1), 67–82.</li>
+              <li><strong>Krasnogor, N., &amp; Smith, J. (2005).</strong> <em>A Tutorial for Competent Memetic Algorithms: Model, Taxonomy, and Design Issues.</em> IEEE Trans. Evolutionary Computation, 9(5), 474–488.</li>
+              <li><strong>Ong, Y. S., Nair, P. B., &amp; Keane, A. J. (2003/2006).</strong> <em>Evolutionary Optimization of Computationally Expensive Problems via Surrogate Modeling.</em> AIAA Journal / IEEE TEC.</li>
+              <li><strong>Neri, F., Cotta, C., &amp; Moscato, P. (2012).</strong> <em>Handbook of Memetic Algorithms.</em> Springer.</li>
+              <li><strong>Vidal, T. (2022).</strong> <em>Hybrid Genetic Search for the CVRP: Open-Source Implementation and SWAP* Neighborhood.</em> Computers &amp; Operations Research, 140, 105643.</li>
+            </ul>
+          </div>
+          <div style="text-align:center; padding-top:8px; border-top:1px solid rgba(148,163,184,0.2); font-weight:700; color:#38bdf8;">
+            Obrigado! • Perguntas &amp; Simulação Interativa 3D Ao Vivo
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Seminário de Metaheurísticas • Apresentação Widescreen (18 Slides) + Simulador WebGL 3D de 3ª Geração (DRL-MA + Kriging)</span>
+      <span>Fim da Apresentação (18 / 18)</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- Barra Flutuante de Navegação (Visível apenas em Tela, oculta no PDF!) -->
+<nav class="deck-controls">
+  <button class="deck-btn" id="prev-slide" type="button">◀ Anterior</button>
+  <span class="deck-counter" id="slide-indicator">01 / 18</span>
+  <button class="deck-btn" id="next-slide" type="button">Próximo ▶</button>
+  <button class="deck-btn" id="fullscreen-btn" type="button">⛶ Tela Cheia</button>
+  <a class="deck-btn" href="http://127.0.0.1:5174/?proto=5g" target="_blank" style="border-color:#10b981; color:#6ee7b7;">📡 Simulador 3D 5G</a>
+</nav>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const indicator = document.getElementById('slide-indicator');
+  const viewport = document.getElementById('deck-viewport');
+  let cur = 0;
+
+  function showSlide(idx) {
+    cur = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active-slide', i === cur));
+    indicator.textContent = `${String(cur + 1).padStart(2, '0')} / ${slides.length}`;
+  }
+
+  function fitDeck() {
+    const scaleX = (window.innerWidth - 24) / 1280;
+    const scaleY = (window.innerHeight - 64) / 720;
+    const scale = Math.min(scaleX, scaleY);
+    viewport.style.transform = `scale(${scale})`;
+  }
+
+  document.getElementById('prev-slide').addEventListener('click', () => showSlide(cur - 1));
+  document.getElementById('next-slide').addEventListener('click', () => showSlide(cur + 1));
+  document.getElementById('fullscreen-btn').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') showSlide(cur + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') showSlide(cur - 1);
+    else if (e.key === 'Home') showSlide(0);
+    else if (e.key === 'End') showSlide(slides.length - 1);
+  });
+
+  window.addEventListener('resize', fitDeck);
+  fitDeck();
+  showSlide(0);
+</script>
+
+</body>
+</html>
